@@ -58,9 +58,9 @@ PRESENTATION_SPLIT_HZ = 150
 
 # Mixer settings: keep these the same as in the sketch.
 MUSIC_GAIN = 1.0
-VOICE_GAIN = 1.0
+VOICE_GAIN = 1.6
 SFX_GAIN = 0.8
-VOICE_DUCK = 0.5
+VOICE_DUCK = 0.35
 OUTPUT_GAIN = 0.8
 LIMIT_KNEE = 22000
 PRESENTATION_GAIN = 1.5  # the presentation song is made with headroom; bring it up to match
@@ -253,6 +253,7 @@ class Mixer:
             self.duck_hold = False  # the voice line keeps the music down from here
             data, step = load_wav(path)
             self.voice = [data, 0.0, ident, 1.0, step] if data else None
+            print(f"  [voice {ident}: {path}{'' if data else '  <- FAILED TO LOAD'}]")
             if not data:
                 self.send(f"@V {ident}")
         elif kind == SFX:

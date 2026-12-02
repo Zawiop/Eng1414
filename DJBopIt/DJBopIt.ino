@@ -24,7 +24,8 @@
   SD card (FAT32), made by make_sd_card.py:
     /01/001..009   command voice lines, in the same order as CommandId
     /02/001..008   sound effects / announcer lines (see Sfx)
-    /03/001..151   numbers 0..150 for the score readout (file = score + 1)
+    /03/001..029   number pieces for the score readout (see sayNumber):
+                   001-020 = 0-19, 021-028 = twenty..ninety, 029 = one hundred
 
   First power-up: set INPUT_TEST_MODE to 1. The voice asks for each control
   in turn ("Next one: Volume up!"), dings when it's right and tells you what
@@ -56,12 +57,12 @@ const unsigned long DEBOUNCE_MS = 25;
 // Time allowed per command: starts at START, drops by STEP per point, never below MIN.
 const unsigned long TIME_LIMIT_START_MS = 5000;
 const unsigned long TIME_LIMIT_MIN_MS   = 1500;
-const unsigned long TIME_LIMIT_STEP_MS  = 150;
+const unsigned long TIME_LIMIT_STEP_MS  = 250;
 
 // Wait times used when BUSY_PIN is not wired (a bit longer than each clip).
 const unsigned long WAIT_SUCCESS_MS = 600;
 const unsigned long WAIT_VOICE_MS   = 1300;
-const unsigned long WAIT_NUMBER_MS  = 1300;
+const unsigned long WAIT_NUMBER_MS  = 950;   // per number piece
 const unsigned long WAIT_INTRO_MS   = 2000;
 const unsigned long WAIT_SHORT_MS   = 800;
 const unsigned long WAIT_LONG_MS    = 2800;
@@ -84,7 +85,7 @@ const uint8_t PIN_SLIDER_B = A1;
 const uint8_t FOLDER_COMMANDS = 1;
 const uint8_t FOLDER_SFX      = 2;
 const uint8_t FOLDER_NUMBERS  = 3;
-const int     MAX_SCORE_CLIP  = 150;
+const int     MAX_SCORE_CLIP  = 199;
 
 enum Sfx : uint8_t {
   SFX_PRESS_TO_PLAY = 1,
@@ -273,6 +274,7 @@ uint8_t pickCommand() {
   const int edgeA = SLIDE_THRESHOLD_A + 30;
   const int edgeB = SLIDE_THRESHOLD_B + 30;
   uint8_t cmd;
+  
   do {
     cmd = random(NUM_COMMANDS);
     if (cmd == CMD_VOLUME_UP && sliderABase > 1023 - edgeA) cmd = CMD_VOLUME_DOWN;
@@ -295,6 +297,21 @@ void waitForStart() {
   randomSeed(micros());  // human reaction time makes a good random seed
 }
 
+// Reads out 0..199 by joining pieces: 142 = "one hundred" + "forty" + "two".
+void sayNumber(int n) {
+  if (n >= 100) {
+    playAndWait(FOLDER_NUMBERS, 29, WAIT_NUMBER_MS);  // "one hundred"
+    n -= 100;
+    if (n == 0) return;
+  }
+  if (n >= 20) {
+    playAndWait(FOLDER_NUMBERS, 21 + n / 10 - 2, WAIT_NUMBER_MS);  // "twenty".."ninety"
+    n %= 10;
+    if (n == 0) return;
+  }
+  playAndWait(FOLDER_NUMBERS, n + 1, WAIT_NUMBER_MS);  // "zero".."nineteen"
+}
+
 void gameOver(int score, bool timedOut) {
   Serial.print(timedOut ? F("Too slow! ") : F("Wrong move! "));
   Serial.print(F("Score: "));
@@ -303,7 +320,7 @@ void gameOver(int score, bool timedOut) {
   playAndWait(FOLDER_SFX, SFX_FAIL, WAIT_SUCCESS_MS);
   playAndWait(FOLDER_SFX, timedOut ? SFX_TOO_SLOW : SFX_WRONG_MOVE, WAIT_VOICE_MS);
   playAndWait(FOLDER_SFX, SFX_YOUR_SCORE, WAIT_VOICE_MS);
-  if (score <= MAX_SCORE_CLIP) playAndWait(FOLDER_NUMBERS, score + 1, WAIT_NUMBER_MS);
+  if (score <= MAX_SCORE_CLIP) sayNumber(score);
 
   if (score > highScore) {
     highScore = score;

@@ -1,0 +1,6 @@
+
+# Song stems and the generated ESP32 SD card are too big for git
+Songs_src/
+SD_CARD_ESP32/
+__pycache__/
+presentation_song/

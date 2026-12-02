@@ -54,8 +54,15 @@ SFX = {
     12: "Test complete!",                            # input test mode
 }
 
-# Folder 03: numbers for the score readout. File number = score + 1 (001 = "zero").
-MAX_NUMBER = 150
+# Folder 03: number pieces for the score readout.
+# The game joins pieces to read out any score up to 199 (e.g. "forty" + "two").
+NUMBERS = [
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+    "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
+    "seventeen", "eighteen", "nineteen",                                   # 001-020
+    "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety",  # 021-028
+    "one hundred",                                                          # 029
+]
 
 
 def say(text, path):
@@ -104,8 +111,8 @@ def main():
         else:
             say(text, path)
 
-    for n in range(MAX_NUMBER + 1):
-        say(str(n), os.path.join(OUT, "03", f"{n + 1:03d}.wav"))
+    for i, word in enumerate(NUMBERS, start=1):
+        say(word, os.path.join(OUT, "03", f"{i:03d}.wav"))
 
     print(f"Done. Copy the folders inside {OUT} to the root of the SD card.")
 

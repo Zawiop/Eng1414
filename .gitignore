@@ -1,6 +1,10 @@
-
-# Song stems and the generated ESP32 SD card are too big for git
+# Songs are too big for git (and copyrighted) - rebuild with tools/make_sd_card_esp32.py
 Songs_src/
-SD_CARD_ESP32/
-__pycache__/
+sd_card/music/
 presentation_song/
+
+# Old recordings, TTS backups and test renders
+archive/
+
+__pycache__/
+.DS_Store
